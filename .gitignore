@@ -1,0 +1,4 @@
+/lazypromptdb
+*.db
+*.db-*
+.env
