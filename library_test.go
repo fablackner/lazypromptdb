@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -53,5 +54,28 @@ func TestLibraryRoundTrip(t *testing.T) {
 	}
 	if len(found) != 1 || found[0].Body != body {
 		t.Fatalf("unexpected results: %#v", found)
+	}
+}
+
+func TestLoadAgentReadsOwnConfig(t *testing.T) {
+	home := t.TempDir()
+	config := filepath.Join(home, ".config")
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", config)
+	for _, name := range []string{"LAZYPROMPTDB_ENV", "OPENAI_API_KEY", "OPENAI_MODEL", "OPENAI_BASE_URL"} {
+		t.Setenv(name, "")
+	}
+	if a := loadAgent(); a.key != "" {
+		t.Fatal("found a key without a config file")
+	}
+	path := envPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("OPENAI_API_KEY=own-key\nOPENAI_MODEL=\"own-model\"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if a := loadAgent(); a.key != "own-key" || a.model != "own-model" {
+		t.Fatalf("unexpected agent: model %q", a.model)
 	}
 }

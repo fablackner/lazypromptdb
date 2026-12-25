@@ -23,4 +23,4 @@ Or install with `go install .` and run `lazypromptdb` from your Go bin directory
 
 The database defaults to `~/.config/lazypromptdb/prompts.db` on Linux. Override with `LAZYPROMPTDB_DB`.
 
-The AI reads `OPENAI_API_KEY`, `OPENAI_MODEL` and `OPENAI_BASE_URL` from the process environment or the Weather Buddy `.env` at `~/projects/pyProjects/weather_buddy/.env`. Set `LAZYPROMPTDB_ENV` to use a different file. Classification and librarian search send prompt content to the configured AI provider. Browsing and copying saved prompts work locally. Failed AI requests leave input available for retry.
+The AI reads `OPENAI_API_KEY`, `OPENAI_MODEL` and `OPENAI_BASE_URL` from the process environment or from `~/.config/lazypromptdb/.env` on Linux. Set `LAZYPROMPTDB_ENV` to use a different file. Classification and librarian search send prompt content to the configured AI provider. Browsing and copying saved prompts work locally. Failed AI requests leave input available for retry.

@@ -67,14 +67,20 @@ func (l *Library) save(p Prompt) error {
 
 type Agent struct{ url, model, key string }
 
+func envPath() string {
+	if override := os.Getenv("LAZYPROMPTDB_ENV"); override != "" {
+		return override
+	}
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "lazypromptdb", ".env")
+}
+
 func loadAgent() Agent {
 	values := map[string]string{}
-	home, _ := os.UserHomeDir()
-	path := filepath.Join(home, "projects/pyProjects/weather_buddy/.env")
-	if override := os.Getenv("LAZYPROMPTDB_ENV"); override != "" {
-		path = override
-	}
-	if data, err := os.ReadFile(path); err == nil {
+	if data, err := os.ReadFile(envPath()); err == nil {
 		for _, line := range strings.Split(string(data), "\n") {
 			name, value, ok := strings.Cut(strings.TrimPrefix(strings.TrimSpace(line), "export "), "=")
 			if ok {
@@ -96,7 +102,7 @@ func loadAgent() Agent {
 
 func (a Agent) ask(system string, input any, output any) error {
 	if a.key == "" {
-		return fmt.Errorf("OPENAI_API_KEY missing; check Weather Buddy .env")
+		return fmt.Errorf("OPENAI_API_KEY missing; set it in %s", envPath())
 	}
 	content, err := json.Marshal(input)
 	if err != nil {
